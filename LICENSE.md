@@ -1,6 +1,6 @@
 <!-- omit from toc -->
 # Open Ticket (License)
-© 2021 - 2026 - DJj123dj & Contributors
+© 2021 - 2027 - DJj123dj & Contributors
 
 #### Table Of Contents
 - [General License](#general-license)
@@ -11,7 +11,7 @@
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
- Copyright (C) 2026 DJdj Development. <https://www.dj-dj.be/>
+ Copyright (C) 2027 DJdj Development. <https://www.dj-dj.be/>
  Everyone is permitted to copy and distribute verbatim copies
  of this license document, but changing it is not allowed.
 

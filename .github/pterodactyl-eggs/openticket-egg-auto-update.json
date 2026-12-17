@@ -1,0 +1,62 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-17T12:00:00+01:00",
+    "name": "Open Ticket (Latest, Auto Update)",
+    "author": "support@dj-dj.be",
+    "description": "The official Pterodactyl egg for the self-hosted discord ticket bot Open Ticket. This egg will automatically update Open Ticket to the latest version on startup.",
+    "features": null,
+    "docker_images": {
+        "ghcr.io\/parkervcp\/yolks:nodejs_26": "ghcr.io/parkervcp/yolks:nodejs_26"
+    },
+    "file_denylist": [],
+    "startup": "if [[ -n \"${UNNODE_PACKAGES}\" ]]; then npm uninstall \"${UNNODE_PACKAGES}\"; fi; if [[ -n \"${NODE_PACKAGES}\" ]]; then npm install \"${NODE_PACKAGES}\"; fi; git fetch origin main && git checkout -B main origin/main && npm install --omit=dev && node /home/container/index.js ${NODE_FLAGS}",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"STARTUP INFO:\"\r\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n#Open Ticket Installation Script (main)\nset -euo pipefail\n\necho \"[OT INSTALLER] Starting Open Ticket installation...\"\n\nREPO=\"https://github.com/open-discord-bots/open-ticket.git\"\nBRANCH=\"main\"\n\n# Install required system packages\necho \"[OT INSTALLER] Installing system dependencies...\"\napt update\napt install -y git curl\n\n# Prepare installation directory\nmkdir -p /mnt/server\ncd /mnt/server\n\n# Check whether an existing installation is present\nif [ -d \".git\" ]; then\n    echo \"[OT INSTALLER] Existing Git repository detected.\"\n\n    # Verify repository origin\n    ORIGIN=$(git remote get-url origin 2>/dev/null || true)\n\n    if [ \"$ORIGIN\" != \"$REPO\" ]; then\n        echo \"[OT INSTALLER] ERROR: Incorrect or missing Git remote.\"\n        echo \"[OT INSTALLER] Expected: $REPO\"\n        echo \"[OT INSTALLER] Found: ${ORIGIN:-none}\"\n        exit 1\n    fi\n\n    # Fetch latest changes\n    echo \"[OT INSTALLER] Fetching latest changes from GitHub...\"\n    git fetch origin \"$BRANCH\"\n\n    # Switch to the intended branch and update it\n    echo \"[OT INSTALLER] Checking out $BRANCH...\"\n    git checkout -B \"$BRANCH\" \"origin/$BRANCH\"\n\n    # Set upstream tracking\n    git branch --set-upstream-to=\"origin/$BRANCH\" \"$BRANCH\"\n\nelse\n    # Do not overwrite an unrelated directory\n    if [ \"$(ls -A /mnt/server)\" ]; then\n        echo \"[OT INSTALLER] ERROR: /mnt/server is not empty and contains no Git repository.\"\n        echo \"[OT INSTALLER] Refusing to overwrite existing files.\"\n        exit 1\n    fi\n\n    # Clone the repository\n    echo \"[OT INSTALLER] Cloning Open Ticket ($BRANCH)...\"\n    git clone --single-branch --branch \"$BRANCH\" \"$REPO\" .\nfi\n\n# Verify installation files\nif [ ! -f \"package.json\" ]; then\n    echo \"[OT INSTALLER] ERROR: package.json not found!\"\n    exit 1\nfi\n\nif [ ! -f \"index.js\" ]; then\n    echo \"[OT INSTALLER] ERROR: index.js not found!\"\n    exit 1\nfi\n\n# Install production dependencies\necho \"[OT INSTALLER] Installing Open Ticket dependencies...\"\nnpm install --omit=dev\n\necho \"[OT INSTALLER] Installed Open Ticket commit:\"\ngit log -1 --format=\"%h - %s\"\necho \"[OT INSTALLER] Installation completed successfully!\"\nexit 0",
+            "container": "node:26",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Additional Npm Packages",
+            "description": "Specify additional npm packages used by Open Ticket plugins. Use spaces to separate.",
+            "env_variable": "NODE_PACKAGES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "string|nullable",
+            "field_type": "text"
+        },
+        {
+            "name": "Startup Flags",
+            "description": "Start the bot with additional Open Ticket flags. Separate using spaces.\r\nA full reference list can be found in the documentation.",
+            "env_variable": "NODE_FLAGS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "string|nullable",
+            "field_type": "text"
+        },
+        {
+            "name": "Uninstall Npm Packages",
+            "description": "A list of npm packages to uninstall. Separate by spaces.",
+            "env_variable": "UNNODE_PACKAGES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "string|nullable",
+            "field_type": "text"
+        }
+    ]
+}
